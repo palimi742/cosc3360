@@ -2,6 +2,8 @@
 #include <string>
 #include <vector>
 #include <cmath>
+
+#include <pthread.h>
 using namespace std;
 
 
@@ -29,29 +31,6 @@ int main(){
     return 0;
 }
 
-void calculate_frequency(string &message, vector<char> &uniqueSymbols){
-/* lets go character by character of uniqueSymbols array.
-keeping count of its appearances in the message.
- */
-    for(char symbol : uniqueSymbols){
-        unsigned short int counter = 0;
-        for(char currentMessageChar : message){
-            if(currentMessageChar == symbol){
-                counter++;
-            }
-        }
-       /* invoke format_symbol since we just finished counting its total frequency in the message */
-       format_symbol(symbol, counter);//pass in the current symbol and total occurences counted
-    }
-}
-
-void format_symbol(char &symbol, unsigned short int &counter){
-    raw_format(symbol, counter);
-
-    string base2 = decimalToBinary(counter);
-    byte_ordering_schemes(base2);
-}
-
 vector<char> find_unique_symbols(string &inputMessage){
 /* going character by character. assume its already unique.
 since we're assuming its unique. check the vector of unique symbols. 
@@ -70,6 +49,28 @@ if found. no longer unique. move on to next character */
         }
     }
     return uniqueSymbols;
+}
+void calculate_frequency(string &message, vector<char> &uniqueSymbols){
+/* lets go character by character of uniqueSymbols array.
+keeping count of its appearances in the message.
+ */
+    for(char symbol : uniqueSymbols){
+        unsigned short int counter = 0;
+        for(char currentMessageChar : message){
+            if(currentMessageChar == symbol){
+                counter++;
+            }
+        }
+       /* invoke format_symbol since we just finished counting its total frequency in the message */
+       format_symbol(symbol, counter);//pass in the current symbol and total occurences counted
+    }
+}
+
+void format_symbol(char &symbol, unsigned short int &counter){
+    raw_format(symbol, counter);
+    
+    string base2 = decimalToBinary(counter);
+    byte_ordering_schemes(base2);
 }
 
 void raw_format(char &currentSymbol, unsigned short int &totalOccurences){
