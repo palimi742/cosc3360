@@ -6,20 +6,44 @@
 #include <pthread.h>
 using namespace std;
 
+//Multithreading. Thread Info
+struct info{
+    string message;
+    char symbol;
+//formatting:
+    //raw
+    unsigned short int base10;
+    string base2;
+    string base16;
+    //endians
+    string MSB;
+    string LSB;
 
-   vector<char> find_unique_symbols(string &message); //finding the unique characters.
-   void calculate_frequency(string &message, vector<char> &uniqueSymbols); //finding the frequency of each unique symbol
+    string bigEndian;
+    string littleEndian;
 
-   //formating
-   void format_symbol(char &symbol, unsigned short int &counter);
-   void raw_format(char &currentChar, unsigned short int &totalOccurences); //raw formating of base 10, base 2, and base 16
-   void byte_ordering_schemes(string &base2);
-   //a byte is 8 bits. Big Endian and Small Endian are just byte ordering schemes.
+    int littleEndian_base10;
+    int bigEndian_base10;
 
-   //helpers
-   string decimalToBinary(unsigned short int base10);
-   string binaryToHex(string &base2);
-   int binaryToDecimal(string base2);
+    string littleEndian_base16;
+    string bigEndian_base16;
+};
+
+
+void * change_ptr(void *void_ptr);
+vector<char> find_unique_symbols(string &message); //finding the unique characters.
+void calculate_frequency(info *char_ptr); //finding the frequency of each unique symbol
+
+//formating
+void format_symbol(info *char_ptr, unsigned short int &counter);
+void raw_format(info *char_ptr, unsigned short int &totalOccurences); //raw formating of base 10, base 2, and base 16
+void byte_ordering_schemes(info *char_ptr, string &base2);
+//a byte is 8 bits. Big Endian and Small Endian are just byte ordering schemes.
+
+//helpers
+string decimalToBinary(unsigned short int base10);
+string binaryToHex(string &base2);
+int binaryToDecimal(string base2);
 
 int main(){
     string message;
@@ -27,7 +51,42 @@ int main(){
     cin >> message;
 
     vector<char> uniqueSymbols = find_unique_symbols(message);
-    calculate_frequency(message, uniqueSymbols);
+    const int totalUniqueSymbols = uniqueSymbols.size();
+
+    pthread_t tid[totalUniqueSymbols];
+    info thread_info[totalUniqueSymbols];
+
+    for(int i = 0; i < totalUniqueSymbols; i++){
+        
+        thread_info[i].message = message;
+        thread_info[i].symbol = uniqueSymbols[i];
+
+        if(pthread_create(&tid[i], NULL, change_ptr, (void *) &thread_info[i])){
+            cout << "Error creating thread\n";
+            return 1;
+        }
+    }
+
+    for(int i = 0; i < totalUniqueSymbols; i++){
+        pthread_join(tid[i], NULL);
+    }
+
+    for(int i = 0; i < totalUniqueSymbols; i++){
+        cout << thread_info[i].symbol << endl;
+        cout << "Frequency (raw) value: " << thread_info[i].base10 << endl;
+        cout << "Frequency base 2 (raw) value: " << thread_info[i].base2 << endl;
+        cout << "Frequency base 16 (raw) value: " << thread_info[i].base16 << endl;
+
+        cout << "Frequency Little Endian base 10 value: " << thread_info[i].littleEndian_base10 << endl;
+        cout << "Frequency Little Endian base 2 value: " << thread_info[i].littleEndian << endl;
+        cout << "Frequency Little Endian base 16 value: " << thread_info[i].littleEndian_base16 << endl;
+
+        cout << "Frequency Big Endian base 10 value: " << thread_info[i].bigEndian_base10 << endl;
+        cout << "Frequency Big Endian base 2 value: " << thread_info[i].bigEndian << endl;
+        cout << "Frequency Big Endian base 16 value: " << thread_info[i].bigEndian_base16 << endl << endl;
+
+
+        }
     return 0;
 }
 
@@ -50,30 +109,39 @@ if found. no longer unique. move on to next character */
     }
     return uniqueSymbols;
 }
-void calculate_frequency(string &message, vector<char> &uniqueSymbols){
-/* lets go character by character of uniqueSymbols array.
-keeping count of its appearances in the message.
+
+void * change_ptr(void *void_ptr){
+    info *char_ptr = (info *)void_ptr;
+    //from here we can start calling functions.  with calculate frequency first
+    calculate_frequency(char_ptr);
+    return NULL;
+}
+
+
+void calculate_frequency(info *char_ptr){ 
+//since the parameter is a pointer. pass in a memory address of the same data type
+
+/* lets go character by character in the message. if any character matches our symbol.
+increament counter to keep track.
  */
-    for(char symbol : uniqueSymbols){
-        unsigned short int counter = 0;
-        for(char currentMessageChar : message){
-            if(currentMessageChar == symbol){
+    unsigned short int counter = 0; //move counter out the loop. since each thread is independent
+    for(char currentCharOfMessage : char_ptr->message){
+            if(currentCharOfMessage == char_ptr->symbol){
                 counter++;
             }
         }
        /* invoke format_symbol since we just finished counting its total frequency in the message */
-       format_symbol(symbol, counter);//pass in the current symbol and total occurences counted
-    }
+       format_symbol(char_ptr, counter);//pass in the current symbol and total occurences counted
 }
 
-void format_symbol(char &symbol, unsigned short int &counter){
-    raw_format(symbol, counter);
+void format_symbol(info *char_ptr, unsigned short int &counter){
+    raw_format(char_ptr, counter);
     
     string base2 = decimalToBinary(counter);
-    byte_ordering_schemes(base2);
+    byte_ordering_schemes(char_ptr, base2);
 }
 
-void raw_format(char &currentSymbol, unsigned short int &totalOccurences){
+void raw_format(info *char_ptr, unsigned short int &totalOccurences){
     /* Raw Formatting 
     Base 10 is just decimal.
     Base 2 is 16 bits of 0,1.
@@ -82,44 +150,43 @@ void raw_format(char &currentSymbol, unsigned short int &totalOccurences){
 //----------------------------------------
 
 //base 10:
-    unsigned short int base10 = totalOccurences;
+    char_ptr->base10 = totalOccurences;
 //base 2:
-    string base2 = "";
-    if(base10 == 0){
-        base2 = "0";
-    }
-    //output will be 16 bits as well
-    base2 = decimalToBinary(base10);
-    //base 16:
-    string base16 = "";
-    base16 = binaryToHex(base2);
+//output will be 16 bits as well
+    char_ptr->base2 = "";
+    char_ptr->base2 = decimalToBinary(char_ptr->base10);
+//base 16:
+//4 digts each holding 4 bit
+    char_ptr->base16 = "";
+    char_ptr->base16 = binaryToHex(char_ptr->base2);
 
-    cout << "Symbol: " << currentSymbol << endl;
-    cout << "Frequency (raw) value: " << base10 << endl;
-    cout << "Frequency base 2 (raw) value: " << base2 << endl;
-    cout << "Frequency base 16 (raw) value: " << base16 << endl;
+    // cout << "Symbol: " << char_ptr->symbol << endl;
+    // cout << "Frequency (raw) value: " << char_ptr->base10 << endl;
+    // cout << "Frequency base 2 (raw) value: " << char_ptr->base2 << endl;
+    // cout << "Frequency base 16 (raw) value: " << char_ptr->base16 << endl;
 }
 
-void byte_ordering_schemes(string &base2){
-    string MSB = base2.substr(0, 8); //Most Significant Byte
-    string LSB = base2.substr(8, 8); //Least Significant Byte
+void byte_ordering_schemes(info *char_ptr, string &base2){
+    //substring does (index start, length)
+    char_ptr->MSB = base2.substr(0, 8); //Most Significant Byte
+    char_ptr->LSB = base2.substr(8, 8); //Least Significant Byte
 
-    string bigEndian = MSB + LSB;
-    string littleEndian = LSB + MSB;
+    char_ptr->bigEndian = char_ptr->MSB + char_ptr->LSB;
+    char_ptr->littleEndian = char_ptr->LSB + char_ptr->MSB;
 
-    int littleEndian_base10 = binaryToDecimal(littleEndian);
-    int bigEndian_base10 = binaryToDecimal(bigEndian);
+    char_ptr->littleEndian_base10 = binaryToDecimal(char_ptr->littleEndian);
+    char_ptr->bigEndian_base10 = binaryToDecimal(char_ptr->bigEndian);
 
-    string littleEndian_base16 = binaryToHex(littleEndian);
-    string bigEndian_base16 = binaryToHex(bigEndian);
+    char_ptr->littleEndian_base16 = binaryToHex(char_ptr->littleEndian);
+    char_ptr->bigEndian_base16 = binaryToHex(char_ptr->bigEndian);
 
-    cout << "Frequency Little Endian base 10 value: " << littleEndian_base10 << endl;
-    cout << "Frequency Little Endian base 2 value: " << littleEndian << endl;
-    cout << "Frequency Little Endian base 16 value: " << littleEndian_base16 << endl;
+    // cout << "Frequency Little Endian base 10 value: " << char_ptr->littleEndian_base10 << endl;
+    // cout << "Frequency Little Endian base 2 value: " << char_ptr->littleEndian << endl;
+    // cout << "Frequency Little Endian base 16 value: " << char_ptr->littleEndian_base16 << endl;
 
-    cout << "Frequency Big Endian base 10 value: " << bigEndian_base10 << endl;
-    cout << "Frequency Big Endian base 2 value: " << bigEndian << endl;
-    cout << "Frequency Big Endian base 16 value: " << bigEndian_base16 << endl << endl;
+    // cout << "Frequency Big Endian base 10 value: " << char_ptr->bigEndian_base10 << endl;
+    // cout << "Frequency Big Endian base 2 value: " << char_ptr->bigEndian << endl;
+    // cout << "Frequency Big Endian base 16 value: " << char_ptr->bigEndian_base16 << endl << endl;
 }
 
 //helpers for converting
@@ -191,4 +258,4 @@ string binaryToHex(string &base2){
     }
     return base16;
 }
-    
+
