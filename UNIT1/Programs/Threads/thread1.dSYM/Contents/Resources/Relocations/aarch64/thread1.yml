@@ -1,0 +1,5 @@
+---
+triple:          'arm64-apple-darwin'
+binary-path:     '/Users/christianpalomo/dev/cosc/cosc3360/UNIT1/Programs/Threads/thread1'
+relocations:     []
+...
