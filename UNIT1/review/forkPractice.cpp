@@ -1,6 +1,7 @@
 #include <iostream>
 #include <unistd.h> //The POSIX header that provides the fork().
-#include <sys/wait.h> //gives us wait() to pause a parent until a child finishes
+#include <sys/wait.h> 
+//gives us wait() to pause a parent until a child finishes
 using namespace std;
 
 
