@@ -29,7 +29,7 @@ int main(int argc, char *argv[])
    // Populate the sockaddr_in structure
    bzero((char *)&serv_addr, sizeof(serv_addr));
    portno = atoi(argv[1]);
-   serv_addr.sin_family = AF_INET;
+   serv_addr.sin_family = AF_INET; //connect to any address?
    serv_addr.sin_addr.s_addr = INADDR_ANY;
    serv_addr.sin_port = htons(portno);
 

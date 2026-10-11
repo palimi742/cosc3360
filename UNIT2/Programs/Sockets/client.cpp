@@ -6,7 +6,10 @@
 #include <netinet/in.h>
 #include <netdb.h> 
 
+//FOR PA2. REFERENCE RINCON TO REUSE CODE
 
+//what are these parameters?
+//
 int main(int argc, char *argv[])
 {
     int sockfd, portno, n;
@@ -20,7 +23,7 @@ int main(int argc, char *argv[])
        exit(0);
     }
     portno = atoi(argv[2]);
-    sockfd = socket(AF_INET, SOCK_STREAM, 0);
+    sockfd = socket(AF_INET, SOCK_STREAM, 0);//these are TCP connection and the socke
     if (sockfd < 0) 
     {
         std::cerr << "ERROR opening socket" << std::endl;
@@ -51,6 +54,7 @@ int main(int argc, char *argv[])
         std::cerr << "ERROR writing to socket" << std::endl;
         exit(0);
     }
+    //what is this doing? buffer is a string. storing into a character array
     n = write(sockfd,buffer.c_str(),msgSize);
     if (n < 0) 
     {

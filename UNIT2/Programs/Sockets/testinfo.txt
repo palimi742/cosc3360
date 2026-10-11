@@ -1,0 +1,3 @@
+Sockets will not be on the exam. 
+// Hostname = 172.25.170.223, port = 3360
+//UHGUEST = 172.17.84.118
