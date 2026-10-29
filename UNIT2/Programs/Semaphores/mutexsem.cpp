@@ -1,6 +1,6 @@
 #include <pthread.h>
 #include <iostream>
-
+//Mutex Semaphores will be on the exam. 10/20/2026
 #define NTHREADS 5000
 #define COUNT 5000
 
