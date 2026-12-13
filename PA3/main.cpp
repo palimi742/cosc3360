@@ -65,9 +65,8 @@ int main()
 
     pthread_t tid[totalUniqueSymbols];
     info thread_info;
-    // info thread_info[totalUniqueSymbols]; will become one shared argument
+    // info thread_info[totalUniqueSymbols]; will become one shared argument 
     // every child will receive the same address of this object
-
     pthread_mutex_t bSem;
     pthread_mutex_t cSem;
 
@@ -81,6 +80,7 @@ int main()
     thread_info.condition = &condition;
     thread_info.counter = &counter;
     thread_info.message = message;
+    
     for (int i = 0; i < totalUniqueSymbols; i++)
     {
         pthread_t currentThread;
